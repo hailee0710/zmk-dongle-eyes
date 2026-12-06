@@ -215,7 +215,21 @@ when this builds", which is how a working config broke without being touched bef
      revision: 0fb12b397be711cf7142c25a163c845782ac3d69
    ```
 
-3. The shield must be included in your build configuration for the dongle you set up in step 1.  
+3. Also add [`zmk-pacman-module`](https://github.com/hailee0710/zmk-pacman-module). This module no
+   longer ships the `sitronix,st7789p3` devicetree binding — pacman owns it. Zephyr puts every
+   module's `dts_root` on the binding search path, so if two modules ship the same compatible the
+   whole workspace fails with
+   `devicetree error: both ... have 'compatible: sitronix,st7789p3'`, regardless of which shields
+   are enabled. This module keeps only its own driver (gated on `SHIELD_DONGLE_SCREEN`) and borrows
+   the binding from pacman, which is where the panel driver originally came from anyway.
+
+   ```yaml
+   - name: zmk-pacman-module
+     remote: hailee0710
+     revision: <a commit on main>
+   ```
+
+4. The shield must be included in your build configuration for the dongle you set up in step 1.  
    Example `build.yaml` snippet:
 
    ```yaml
@@ -227,7 +241,7 @@ when this builds", which is how a working config broke without being touched bef
        artifact-name: dongle-screen
    ```
 
-4. Keyboard splits must be configured as peripherals.  
+5. Keyboard splits must be configured as peripherals.  
    Example `build.yaml` snippet:
 
    ```yaml
@@ -242,7 +256,7 @@ when this builds", which is how a working config broke without being touched bef
        artifact-name: split-dongle-right
    ```
 
-5. Adjust the desired configuration options in your `[YOUR_CONFIGURED_DONGLE].conf` (see table below).
+6. Adjust the desired configuration options in your `[YOUR_CONFIGURED_DONGLE].conf` (see table below).
 
 ### Configuration sample
 
